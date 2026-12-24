@@ -15,6 +15,16 @@ test('from', function () {
         ->nextPage->toBe(null);
 });
 
+test('from with null attributes', function () {
+    $payload = vectorStoreSearchResource();
+    $payload['data'][0]['attributes'] = null;
+
+    $result = VectorStoreSearchResponse::from($payload, meta());
+
+    expect($result->data[0]->attributes)->toBe([]);
+    expect($result->data[1]->attributes)->toBe($payload['data'][1]['attributes']);
+});
+
 test('as array accessible', function () {
     $result = VectorStoreSearchResponse::from(vectorStoreSearchResource(), meta());
 

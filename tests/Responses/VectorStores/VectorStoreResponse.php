@@ -21,6 +21,14 @@ test('from', function () {
         ->metadata->toBeEmpty();
 });
 
+test('from with null metadata', function () {
+    $payload = vectorStoreResource();
+    $payload['metadata'] = null;
+
+    expect(VectorStoreResponse::from($payload, meta()))
+        ->metadata->toBe([]);
+});
+
 test('as array accessible', function () {
     $result = VectorStoreResponse::from(vectorStoreResource(), meta());
 
