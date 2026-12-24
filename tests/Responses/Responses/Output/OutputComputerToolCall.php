@@ -57,6 +57,31 @@ test('from without actions', function () {
         ->actions->toBe([]);
 });
 
+test('from a pending safety check with a null code and message', function () {
+    $attributes = outputComputerToolCall();
+    $attributes['pending_safety_checks'][0]['code'] = null;
+    $attributes['pending_safety_checks'][0]['message'] = null;
+
+    $response = OutputComputerToolCall::from($attributes);
+
+    expect($response->pendingSafetyChecks[0])
+        ->id->toBe('cu_sc_67ccf18f64008190a39b619f4c8455ef087bb177ab789d5c')
+        ->code->toBeNull()
+        ->message->toBeNull();
+
+    expect($response->toArray())->toBe($attributes);
+});
+
+test('from a pending safety check with only an id', function () {
+    $attributes = outputComputerToolCall();
+    $attributes['pending_safety_checks'] = [['id' => 'cu_sc_123']];
+
+    expect(OutputComputerToolCall::from($attributes)->pendingSafetyChecks[0])
+        ->id->toBe('cu_sc_123')
+        ->code->toBeNull()
+        ->message->toBeNull();
+});
+
 test('to array keeps every action of a batch', function () {
     $attributes = outputComputerToolCall();
     $attributes['actions'][] = ['type' => 'screenshot'];
