@@ -27,6 +27,15 @@ test('from results', function () {
         ->text->toBe('Map of Kansas');
 });
 
+test('from results with null attributes', function () {
+    $payload = outputFileSearchToolCall()['results'][0];
+    $payload['attributes'] = null;
+
+    expect(OutputFileSearchToolCallResult::from($payload))
+        ->attributes->toBe([])
+        ->filename->toBe('kansas_map.geojson');
+});
+
 test('as array accessible', function () {
     $response = OutputFileSearchToolCall::from(outputFileSearchToolCall());
 

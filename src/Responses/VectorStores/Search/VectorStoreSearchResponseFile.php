@@ -35,7 +35,7 @@ final class VectorStoreSearchResponseFile implements ResponseContract
     /**
      * Acts as static factory, and returns a new Response instance.
      *
-     * @param  array{file_id: string, filename: string, score: float, attributes: array<string, mixed>, content: array<int, array{type: string, text: string}>}  $attributes
+     * @param  array{file_id: string, filename: string, score: float, attributes: ?array<string, mixed>, content: array<int, array{type: string, text: string}>}  $attributes
      */
     public static function from(array $attributes): self
     {
@@ -48,7 +48,7 @@ final class VectorStoreSearchResponseFile implements ResponseContract
             $attributes['file_id'],
             $attributes['filename'],
             $attributes['score'],
-            $attributes['attributes'],
+            $attributes['attributes'] ?? [],
             $content,
         );
     }

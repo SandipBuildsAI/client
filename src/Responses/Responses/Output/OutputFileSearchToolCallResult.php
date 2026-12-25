@@ -34,12 +34,12 @@ final class OutputFileSearchToolCallResult implements ResponseContract
     ) {}
 
     /**
-     * @param  OutputFileSearchToolCallResultType  $attributes
+     * @param  array{attributes: ?array<string, string>, file_id: string, filename: string, score: float, text: string}  $attributes
      */
     public static function from(array $attributes): self
     {
         return new self(
-            attributes: $attributes['attributes'],
+            attributes: $attributes['attributes'] ?? [],
             fileId: $attributes['file_id'],
             filename: $attributes['filename'],
             score: $attributes['score'],

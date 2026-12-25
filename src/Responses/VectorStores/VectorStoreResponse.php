@@ -46,7 +46,7 @@ final class VectorStoreResponse implements ResponseContract, ResponseHasMetaInfo
     /**
      * Acts as static factory, and returns a new Response instance.
      *
-     * @param  array{id: string, object: string, created_at: int, name: ?string, description: ?string, usage_bytes: int, file_counts: array{in_progress: int, completed: int, failed: int, cancelled: int, total: int}, status: string, expires_after: ?array{anchor: string, days: int}, expires_at: ?int, last_active_at: ?int, metadata: array<string, string>}  $attributes
+     * @param  array{id: string, object: string, created_at: int, name: ?string, description: ?string, usage_bytes: int, file_counts: array{in_progress: int, completed: int, failed: int, cancelled: int, total: int}, status: string, expires_after: ?array{anchor: string, days: int}, expires_at: ?int, last_active_at: ?int, metadata: ?array<string, string>}  $attributes
      */
     public static function from(array $attributes, MetaInformation $meta): self
     {
@@ -60,9 +60,9 @@ final class VectorStoreResponse implements ResponseContract, ResponseHasMetaInfo
             VectorStoreResponseFileCounts::from($attributes['file_counts']),
             $attributes['status'],
             isset($attributes['expires_after']) ? VectorStoreResponseExpiresAfter::from($attributes['expires_after']) : null,
-            $attributes['expires_at'],
+            $attributes['expires_at'] ?? null,
             $attributes['last_active_at'],
-            $attributes['metadata'],
+            $attributes['metadata'] ?? [],
             $meta,
         );
     }
