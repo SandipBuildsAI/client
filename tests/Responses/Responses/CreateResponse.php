@@ -223,6 +223,73 @@ test('to array with null text field', function () {
         ->text->toBeNull();
 });
 
+test('from with tool usage', function () {
+    $payload = createResponseResource();
+    $payload['tool_usage'] = [
+        'image_gen' => [
+            'input_tokens' => 31,
+            'input_tokens_details' => [
+                'image_tokens' => 0,
+                'text_tokens' => 31,
+            ],
+            'output_tokens' => 3122,
+            'total_tokens' => 3153,
+            'output_tokens_details' => [
+                'image_tokens' => 3122,
+                'text_tokens' => 0,
+            ],
+        ],
+        'web_search' => [
+            'num_requests' => 4,
+        ],
+    ];
+
+    foreach ([CreateResponse::class, RetrieveResponse::class] as $class) {
+        $response = $class::from($payload, meta());
+
+        expect($response->toolUsage)
+            ->webSearch->numRequests->toBe(4)
+            ->imageGen->totalTokens->toBe(3153)
+            ->imageGen->outputTokensDetails->imageTokens->toBe(3122);
+
+        expect($response->toArray()['tool_usage'])
+            ->toBe($payload['tool_usage']);
+    }
+});
+
+test('from with cached tokens of the image generation tool', function () {
+    $payload = createResponseResource();
+    $payload['tool_usage'] = [
+        'image_gen' => [
+            'input_tokens' => 420,
+            'input_tokens_details' => [
+                'image_tokens' => 388,
+                'text_tokens' => 32,
+            ],
+            'output_tokens' => 196,
+            'total_tokens' => 616,
+            'cached_tokens' => 350,
+            'cached_tokens_details' => [
+                'cached_image_tokens' => 340,
+                'cached_text_tokens' => 10,
+            ],
+        ],
+        'web_search' => [
+            'num_requests' => 0,
+        ],
+    ];
+
+    $response = CreateResponse::from($payload, meta());
+
+    expect($response->toolUsage->imageGen)
+        ->outputTokensDetails->toBeNull()
+        ->cachedTokens->toBe(350)
+        ->cachedTokensDetails->cachedImageTokens->toBe(340);
+
+    expect($response->toArray()['tool_usage'])
+        ->toBe($payload['tool_usage']);
+});
+
 test('programmatic tool calling output', function () {
     $payload = createResponseResource();
     $payload['output'] = [

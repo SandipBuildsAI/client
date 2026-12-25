@@ -68,6 +68,7 @@ function createResponseResource(): array
             ],
             'total_tokens' => 684,
         ],
+        'tool_usage' => null,
         'user' => null,
         'verbosity' => null,
     ];
@@ -205,6 +206,7 @@ function retrieveResponseResource(): array
             ],
             'total_tokens' => 684,
         ],
+        'tool_usage' => null,
         'user' => null,
         'verbosity' => null,
     ];

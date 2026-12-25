@@ -66,6 +66,7 @@ use OpenAI\Testing\Responses\Concerns\Fakeable;
  * @phpstan-import-type ErrorType from GenericResponseError
  * @phpstan-import-type IncompleteDetailsType from CreateResponseIncompleteDetails
  * @phpstan-import-type UsageType from CreateResponseUsage
+ * @phpstan-import-type ToolUsageType from CreateResponseToolUsage
  * @phpstan-import-type ReasoningType from CreateResponseReasoning
  * @phpstan-import-type ReferencePromptObjectType from ReferencePromptObject
  * @phpstan-import-type ResponseOutputObjectTypes from OutputObjects
@@ -76,7 +77,7 @@ use OpenAI\Testing\Responses\Concerns\Fakeable;
  * @phpstan-import-type ResponseToolObjectReturnType from ToolObjects
  *
  * @phpstan-type InstructionsType array<int, mixed>|string|null
- * @phpstan-type RetrieveResponseType array{id: string, background?: bool|null, object: 'response', created_at: int, status: 'completed'|'failed'|'in_progress'|'incomplete', error: ErrorType|null, incomplete_details?: IncompleteDetailsType|null, instructions: InstructionsType, max_output_tokens?: int|null, max_tool_calls?: int|null, model: string, output: ResponseOutputObjectTypes, output_text: string|null, parallel_tool_calls: bool, previous_response_id?: string|null, prompt: ReferencePromptObjectType|null, prompt_cache_key?: string|null, reasoning?: ReasoningType|null, safety_identifier?: string|null, service_tier?: string|null, store?: bool|null, temperature?: float|null, text?: ResponseFormatType|null, tool_choice: ResponseToolChoiceTypes, tools: ResponseToolObjectTypes, top_logprobs?: int|null, top_p?: float|null, truncation?: 'auto'|'disabled'|null, usage?: UsageType|null, user?: string|null, verbosity?: string|null, metadata?: array<string, string>|null}
+ * @phpstan-type RetrieveResponseType array{id: string, background?: bool|null, object: 'response', created_at: int, status: 'completed'|'failed'|'in_progress'|'incomplete', error: ErrorType|null, incomplete_details?: IncompleteDetailsType|null, instructions: InstructionsType, max_output_tokens?: int|null, max_tool_calls?: int|null, model: string, output: ResponseOutputObjectTypes, output_text: string|null, parallel_tool_calls: bool, previous_response_id?: string|null, prompt: ReferencePromptObjectType|null, prompt_cache_key?: string|null, reasoning?: ReasoningType|null, safety_identifier?: string|null, service_tier?: string|null, store?: bool|null, temperature?: float|null, text?: ResponseFormatType|null, tool_choice: ResponseToolChoiceTypes, tools: ResponseToolObjectTypes, top_logprobs?: int|null, top_p?: float|null, truncation?: 'auto'|'disabled'|null, usage?: UsageType|null, tool_usage?: ToolUsageType|null, user?: string|null, verbosity?: string|null, metadata?: array<string, string>|null}
  *
  * @implements ResponseContract<RetrieveResponseType>
  */
@@ -129,6 +130,7 @@ final class RetrieveResponse implements ResponseContract, ResponseHasMetaInforma
         public readonly ?float $topP,
         public readonly ?string $truncation,
         public readonly ?CreateResponseUsage $usage,
+        public readonly ?CreateResponseToolUsage $toolUsage,
         public readonly ?string $user,
         public readonly ?string $verbosity,
         public array $metadata,
@@ -189,6 +191,9 @@ final class RetrieveResponse implements ResponseContract, ResponseHasMetaInforma
             usage: isset($attributes['usage'])
                 ? CreateResponseUsage::from($attributes['usage'])
                 : null,
+            toolUsage: isset($attributes['tool_usage'])
+                ? CreateResponseToolUsage::from($attributes['tool_usage'])
+                : null,
             user: $attributes['user'] ?? null,
             verbosity: $attributes['verbosity'] ?? null,
             metadata: $attributes['metadata'] ?? [],
@@ -242,6 +247,7 @@ final class RetrieveResponse implements ResponseContract, ResponseHasMetaInforma
             'top_p' => $this->topP,
             'truncation' => $this->truncation,
             'usage' => $this->usage?->toArray(),
+            'tool_usage' => $this->toolUsage?->toArray(),
             'user' => $this->user,
             'verbosity' => $this->verbosity,
         ];
