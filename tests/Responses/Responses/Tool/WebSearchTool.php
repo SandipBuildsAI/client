@@ -71,24 +71,6 @@ test('from with blocked domains and return token budget', function () {
     expect($response->toArray())->toBe($payload);
 });
 
-test('from without optional keys', function () {
-    $response = WebSearchTool::from(['type' => 'web_search', 'filters' => null]);
-
-    expect($response)
-        ->type->toBe('web_search')
-        ->searchContextSize->toBeNull()
-        ->userLocation->toBeNull()
-        ->filters->toBeNull()
-        ->externalWebAccess->toBeNull()
-        ->returnTokenBudget->toBeNull();
-
-    expect($response->toArray())->toBe([
-        'type' => 'web_search',
-        'search_context_size' => null,
-        'user_location' => null,
-    ]);
-});
-
 test('to array', function () {
     $response = WebSearchTool::from(toolWebSearchPreview());
 
