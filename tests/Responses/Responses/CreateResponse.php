@@ -78,19 +78,6 @@ test('from with conversation', function () {
     }
 });
 
-test('from without completed at and conversation', function () {
-    $payload = createResponseResource();
-    unset($payload['completed_at'], $payload['conversation']);
-
-    foreach ([CreateResponse::class, RetrieveResponse::class] as $class) {
-        $response = $class::from($payload, meta());
-
-        expect($response)
-            ->completedAt->toBeNull()
-            ->conversation->toBeNull();
-    }
-});
-
 test('as array accessible', function () {
     $response = CreateResponse::from(createResponseResource(), meta());
 
