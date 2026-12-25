@@ -4,6 +4,7 @@ use OpenAI\Responses\Images\CreateResponse;
 use OpenAI\Responses\Images\CreateResponseData;
 use OpenAI\Responses\Images\ImageResponseUsage;
 use OpenAI\Responses\Images\ImageResponseUsageInputTokensDetails;
+use OpenAI\Responses\Images\ImageResponseUsageOutputTokensDetails;
 use OpenAI\Responses\Meta\MetaInformation;
 
 test('from with url', function () {
@@ -98,6 +99,33 @@ test('to array with usage', function () {
     expect($response->toArray())
         ->toBeArray()
         ->toBe(imageCreateWithUsage());
+});
+
+test('from with settings and output token details', function () {
+    $response = CreateResponse::from(imageCreateWithSettings(), meta());
+
+    expect($response->toArray())
+        ->toBe(imageCreateWithSettings())
+        ->and($response)
+        ->model->toBe('gpt-image-1.5')
+        ->background->toBe('opaque')
+        ->outputFormat->toBe('png')
+        ->quality->toBe('medium')
+        ->size->toBe('1024x1024')
+        ->safetyIdentifier->toBe('user-1234')
+        ->usage->outputTokensDetails->toBeInstanceOf(ImageResponseUsageOutputTokensDetails::class)
+        ->usage->outputTokensDetails->textTokens->toBe(412)
+        ->usage->outputTokensDetails->imageTokens->toBe(1056);
+});
+
+test('from with an encrypted edit state', function () {
+    $attributes = imageCreateWithSettings();
+    $attributes['data'][0]['encrypted_edit_state'] = 'gAAAAABrK8dn...';
+
+    $response = CreateResponse::from($attributes, meta());
+
+    expect($response->toArray())->toBe($attributes)
+        ->and($response->data[0]->encryptedEditState)->toBe('gAAAAABrK8dn...');
 });
 
 test('fake', function () {

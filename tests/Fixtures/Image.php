@@ -95,6 +95,40 @@ function imageCreateWithDoubaoUsage(): array
 /**
  * @return array<string, mixed>
  */
+function imageCreateWithSettings(): array
+{
+    return [
+        'created' => 1765960791,
+        'data' => [
+            [
+                'b64_json' => 'iVBORw0KGgoAAAAN...',
+            ],
+        ],
+        'model' => 'gpt-image-1.5',
+        'background' => 'opaque',
+        'output_format' => 'png',
+        'quality' => 'medium',
+        'size' => '1024x1024',
+        'safety_identifier' => 'user-1234',
+        'usage' => [
+            'total_tokens' => 1582,
+            'input_tokens' => 114,
+            'output_tokens' => 1468,
+            'input_tokens_details' => [
+                'text_tokens' => 114,
+                'image_tokens' => 0,
+            ],
+            'output_tokens_details' => [
+                'text_tokens' => 412,
+                'image_tokens' => 1056,
+            ],
+        ],
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
 function imageEditWithUrl(): array
 {
     return [
@@ -161,6 +195,40 @@ function imageEditWithDoubaoUsage(): array
         'usage' => [
             'total_tokens' => 100,
             'output_tokens' => 50,
+        ],
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function imageEditWithSettings(): array
+{
+    return [
+        'created' => 1766101010,
+        'data' => [
+            [
+                'b64_json' => 'iVBORw0KGgoAAAAN...',
+            ],
+        ],
+        'model' => 'gpt-image-1.5',
+        'background' => 'opaque',
+        'output_format' => 'png',
+        'quality' => 'medium',
+        'size' => '1024x1024',
+        'safety_identifier' => 'user-1234',
+        'usage' => [
+            'total_tokens' => 25669,
+            'input_tokens' => 24165,
+            'output_tokens' => 1504,
+            'input_tokens_details' => [
+                'text_tokens' => 122,
+                'image_tokens' => 24043,
+            ],
+            'output_tokens_details' => [
+                'text_tokens' => 448,
+                'image_tokens' => 1056,
+            ],
         ],
     ];
 }

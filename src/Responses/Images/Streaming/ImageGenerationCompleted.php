@@ -13,7 +13,7 @@ use OpenAI\Responses\Meta\MetaInformation;
 use OpenAI\Testing\Responses\Concerns\Fakeable;
 
 /**
- * @phpstan-type ImageGenerationCompletedType array{type: string, b64_json: string, created_at: int, size: string, quality: string, background: string, output_format: string, usage?: array{total_tokens: int, input_tokens: int|null, output_tokens: int|null, input_tokens_details: array{text_tokens: int, image_tokens: int}|null}}
+ * @phpstan-type ImageGenerationCompletedType array{type: string, b64_json: string, created_at: int, size: string, quality: string, background: string, output_format: string, usage?: array{total_tokens: int, input_tokens: int|null, output_tokens: int|null, input_tokens_details: array{text_tokens: int, image_tokens: int}|null, output_tokens_details?: array{text_tokens: int, image_tokens: int}}, model?: string, safety_identifier?: string|null}
  *
  * @implements ResponseContract<ImageGenerationCompletedType>
  */
@@ -37,6 +37,8 @@ final class ImageGenerationCompleted implements ResponseContract, ResponseHasMet
         public readonly string $outputFormat,
         private readonly MetaInformation $meta,
         public readonly ?ImageResponseUsage $usage = null,
+        public readonly ?string $model = null,
+        public readonly ?string $safetyIdentifier = null,
     ) {}
 
     /**
@@ -54,6 +56,8 @@ final class ImageGenerationCompleted implements ResponseContract, ResponseHasMet
             outputFormat: $attributes['output_format'],
             meta: $meta,
             usage: isset($attributes['usage']) ? ImageResponseUsage::from($attributes['usage']) : null,
+            model: $attributes['model'] ?? null,
+            safetyIdentifier: $attributes['safety_identifier'] ?? null,
         );
     }
 
@@ -74,6 +78,14 @@ final class ImageGenerationCompleted implements ResponseContract, ResponseHasMet
 
         if ($this->usage instanceof ImageResponseUsage) {
             $result['usage'] = $this->usage->toArray();
+        }
+
+        if ($this->model !== null) {
+            $result['model'] = $this->model;
+        }
+
+        if ($this->safetyIdentifier !== null) {
+            $result['safety_identifier'] = $this->safetyIdentifier;
         }
 
         return $result;
