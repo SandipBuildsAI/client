@@ -68,6 +68,8 @@ use OpenAI\Testing\Responses\Concerns\Fakeable;
  * @phpstan-import-type UsageType from CreateResponseUsage
  * @phpstan-import-type ReasoningType from CreateResponseReasoning
  * @phpstan-import-type ReferencePromptObjectType from ReferencePromptObject
+ * @phpstan-import-type PromptCacheOptionsType from CreateResponsePromptCacheOptions
+ * @phpstan-import-type PromptCacheDiagnosticsType from CreateResponsePromptCacheDiagnostics
  * @phpstan-import-type ResponseOutputObjectTypes from OutputObjects
  * @phpstan-import-type ResponseToolChoiceTypes from ToolChoiceObjects
  * @phpstan-import-type ResponseToolObjectTypes from ToolObjects
@@ -76,7 +78,7 @@ use OpenAI\Testing\Responses\Concerns\Fakeable;
  * @phpstan-import-type ResponseToolObjectReturnType from ToolObjects
  *
  * @phpstan-type InstructionsType array<int, mixed>|string|null
- * @phpstan-type RetrieveResponseType array{id: string, background?: bool|null, object: 'response', created_at: int, status: 'completed'|'failed'|'in_progress'|'incomplete', error: ErrorType|null, incomplete_details?: IncompleteDetailsType|null, instructions: InstructionsType, max_output_tokens?: int|null, max_tool_calls?: int|null, model: string, output: ResponseOutputObjectTypes, output_text: string|null, parallel_tool_calls: bool, previous_response_id?: string|null, prompt: ReferencePromptObjectType|null, prompt_cache_key?: string|null, reasoning?: ReasoningType|null, safety_identifier?: string|null, service_tier?: string|null, store?: bool|null, temperature?: float|null, text?: ResponseFormatType|null, tool_choice: ResponseToolChoiceTypes, tools: ResponseToolObjectTypes, top_logprobs?: int|null, top_p?: float|null, truncation?: 'auto'|'disabled'|null, usage?: UsageType|null, user?: string|null, verbosity?: string|null, metadata?: array<string, string>|null}
+ * @phpstan-type RetrieveResponseType array{id: string, background?: bool|null, object: 'response', created_at: int, status: 'completed'|'failed'|'in_progress'|'incomplete', error: ErrorType|null, incomplete_details?: IncompleteDetailsType|null, instructions: InstructionsType, max_output_tokens?: int|null, max_tool_calls?: int|null, model: string, output: ResponseOutputObjectTypes, output_text: string|null, parallel_tool_calls: bool, previous_response_id?: string|null, prompt: ReferencePromptObjectType|null, prompt_cache_key?: string|null, prompt_cache_retention?: string|null, prompt_cache_options?: PromptCacheOptionsType|null, prompt_cache_diagnostics?: PromptCacheDiagnosticsType|null, reasoning?: ReasoningType|null, safety_identifier?: string|null, service_tier?: string|null, store?: bool|null, temperature?: float|null, text?: ResponseFormatType|null, tool_choice: ResponseToolChoiceTypes, tools: ResponseToolObjectTypes, top_logprobs?: int|null, top_p?: float|null, truncation?: 'auto'|'disabled'|null, usage?: UsageType|null, user?: string|null, verbosity?: string|null, metadata?: array<string, string>|null}
  *
  * @implements ResponseContract<RetrieveResponseType>
  */
@@ -117,6 +119,9 @@ final class RetrieveResponse implements ResponseContract, ResponseHasMetaInforma
         public readonly ?string $previousResponseId,
         public readonly ?ReferencePromptObject $prompt,
         public readonly ?string $promptCacheKey,
+        public readonly ?string $promptCacheRetention,
+        public readonly ?CreateResponsePromptCacheOptions $promptCacheOptions,
+        public readonly ?CreateResponsePromptCacheDiagnostics $promptCacheDiagnostics,
         public readonly ?string $safetyIdentifier,
         public readonly ?string $serviceTier,
         public readonly ?CreateResponseReasoning $reasoning,
@@ -171,6 +176,13 @@ final class RetrieveResponse implements ResponseContract, ResponseHasMetaInforma
                 ? ReferencePromptObject::from($attributes['prompt'])
                 : null,
             promptCacheKey: $attributes['prompt_cache_key'] ?? null,
+            promptCacheRetention: $attributes['prompt_cache_retention'] ?? null,
+            promptCacheOptions: isset($attributes['prompt_cache_options'])
+                ? CreateResponsePromptCacheOptions::from($attributes['prompt_cache_options'])
+                : null,
+            promptCacheDiagnostics: isset($attributes['prompt_cache_diagnostics'])
+                ? CreateResponsePromptCacheDiagnostics::from($attributes['prompt_cache_diagnostics'])
+                : null,
             safetyIdentifier: $attributes['safety_identifier'] ?? null,
             serviceTier: $attributes['service_tier'] ?? null,
             reasoning: isset($attributes['reasoning'])
@@ -225,6 +237,9 @@ final class RetrieveResponse implements ResponseContract, ResponseHasMetaInforma
             'previous_response_id' => $this->previousResponseId,
             'prompt' => $this->prompt?->toArray(),
             'prompt_cache_key' => $this->promptCacheKey,
+            'prompt_cache_retention' => $this->promptCacheRetention,
+            'prompt_cache_options' => $this->promptCacheOptions?->toArray(),
+            'prompt_cache_diagnostics' => $this->promptCacheDiagnostics?->toArray(),
             'safety_identifier' => $this->safetyIdentifier,
             'service_tier' => $this->serviceTier,
             'reasoning' => $this->reasoning?->toArray(),

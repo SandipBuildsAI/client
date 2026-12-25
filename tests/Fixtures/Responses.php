@@ -31,6 +31,9 @@ function createResponseResource(): array
         'previous_response_id' => null,
         'prompt' => null,
         'prompt_cache_key' => null,
+        'prompt_cache_retention' => null,
+        'prompt_cache_options' => null,
+        'prompt_cache_diagnostics' => null,
         'safety_identifier' => null,
         'service_tier' => null,
         'reasoning' => [
@@ -169,6 +172,9 @@ function retrieveResponseResource(): array
         'previous_response_id' => null,
         'prompt' => null,
         'prompt_cache_key' => null,
+        'prompt_cache_retention' => null,
+        'prompt_cache_options' => null,
+        'prompt_cache_diagnostics' => null,
         'safety_identifier' => null,
         'service_tier' => null,
         'reasoning' => [

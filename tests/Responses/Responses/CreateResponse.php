@@ -197,6 +197,49 @@ test('from with false store field', function () {
         ->store->toBeFalse();
 });
 
+test('from with prompt cache settings', function () {
+    $settings = [
+        'prompt_cache_retention' => '24h',
+        'prompt_cache_options' => [
+            'mode' => 'implicit',
+            'ttl' => '30m',
+            'comparison_response_id' => 'resp_0f1c24fc4d4a2bf1016abc459f4ba487d192371822a52f5e67',
+        ],
+        'prompt_cache_diagnostics' => [
+            'type' => 'cache_miss',
+            'reason' => 'model_changed',
+            'cache_missed_tokens' => 4175,
+            'comparison_reusable_tokens' => 4096,
+        ],
+    ];
+
+    foreach ([CreateResponse::class, RetrieveResponse::class] as $class) {
+        $response = $class::from([...createResponseResource(), ...$settings], meta());
+
+        expect($response)
+            ->promptCacheRetention->toBe('24h')
+            ->promptCacheOptions->ttl->toBe('30m')
+            ->promptCacheDiagnostics->reason->toBe('model_changed')
+            ->promptCacheDiagnostics->cacheMissedTokens->toBe(4175)
+            ->promptCacheDiagnostics->comparisonReusableTokens->toBe(4096)
+            ->toArray()->toMatchArray($settings);
+    }
+});
+
+test('from with a prompt cache hit', function () {
+    $settings = [
+        'prompt_cache_options' => ['mode' => 'explicit', 'ttl' => '30m'],
+        'prompt_cache_diagnostics' => ['type' => 'cache_hit'],
+    ];
+
+    $response = CreateResponse::from([...createResponseResource(), ...$settings], meta());
+
+    expect($response)
+        ->promptCacheOptions->comparisonResponseId->toBeNull()
+        ->promptCacheDiagnostics->reason->toBeNull()
+        ->toArray()->toMatchArray($settings);
+});
+
 test('from with missing text field', function () {
     $response = CreateResponse::fake(['text' => null]);
 
