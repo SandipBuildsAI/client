@@ -5,6 +5,12 @@ use OpenAI\Responses\Responses\CreateResponse;
 use OpenAI\Responses\Responses\CreateResponseFormat;
 use OpenAI\Responses\Responses\CreateResponseReasoning;
 use OpenAI\Responses\Responses\CreateResponseUsage;
+use OpenAI\Responses\Responses\Input\ApplyPatchToolCallOutput;
+use OpenAI\Responses\Responses\Input\ComputerToolCallOutput;
+use OpenAI\Responses\Responses\Input\CustomToolCallOutput;
+use OpenAI\Responses\Responses\Input\FunctionToolCallOutput;
+use OpenAI\Responses\Responses\Input\LocalShellCallOutput;
+use OpenAI\Responses\Responses\Input\McpApprovalResponse;
 use OpenAI\Responses\Responses\Output\ComputerAction\OutputComputerActionScreenshot;
 use OpenAI\Responses\Responses\Output\OutputClockCall;
 use OpenAI\Responses\Responses\Output\OutputClockCallOutput;
@@ -272,6 +278,30 @@ test('clock tool output', function () {
             ->and($response->tools[0])->toBeInstanceOf(ClockTool::class)
             ->and($response->toArray()['output'])->toBe($payload['output'])
             ->and($response->toArray()['tools'])->toBe($payload['tools']);
+    }
+});
+
+test('tool call outputs and approval responses', function () {
+    $payload = createResponseResource();
+    $payload['output'] = [
+        functionToolCallOutputItem(),
+        customToolCallOutputItem(),
+        computerToolCallOutputItem(),
+        localShellCallOutputItem(),
+        applyPatchToolCallOutputItem(),
+        mcpApprovalResponseItem(),
+    ];
+
+    foreach ([CreateResponse::class, RetrieveResponse::class] as $class) {
+        $response = $class::from($payload, meta());
+
+        expect($response->output[0])->toBeInstanceOf(FunctionToolCallOutput::class)
+            ->and($response->output[1])->toBeInstanceOf(CustomToolCallOutput::class)
+            ->and($response->output[2])->toBeInstanceOf(ComputerToolCallOutput::class)
+            ->and($response->output[3])->toBeInstanceOf(LocalShellCallOutput::class)
+            ->and($response->output[4])->toBeInstanceOf(ApplyPatchToolCallOutput::class)
+            ->and($response->output[5])->toBeInstanceOf(McpApprovalResponse::class)
+            ->and($response->toArray()['output'])->toEqual($payload['output']);
     }
 });
 

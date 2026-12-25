@@ -352,6 +352,7 @@ function customToolCallOutputItem(): array
         'call_id' => 'call_67ccf18f64008190a39b619f4c8455ef087bb177ab789d5c',
         'id' => 'cto_67ccf18f64008190a39b619f4c8455ef087bb177ab789d5c',
         'output' => 'custom-output',
+        'status' => 'completed',
         'caller' => [
             'type' => 'program',
             'caller_id' => 'call_prog_123',

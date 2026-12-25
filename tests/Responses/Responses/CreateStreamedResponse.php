@@ -4,6 +4,12 @@ use OpenAI\Exceptions\UnknownEventException;
 use OpenAI\Responses\Meta\MetaInformation;
 use OpenAI\Responses\Responses\CreateResponse;
 use OpenAI\Responses\Responses\CreateStreamedResponse;
+use OpenAI\Responses\Responses\Input\ApplyPatchToolCallOutput;
+use OpenAI\Responses\Responses\Input\ComputerToolCallOutput;
+use OpenAI\Responses\Responses\Input\CustomToolCallOutput;
+use OpenAI\Responses\Responses\Input\FunctionToolCallOutput;
+use OpenAI\Responses\Responses\Input\LocalShellCallOutput;
+use OpenAI\Responses\Responses\Input\McpApprovalResponse;
 use OpenAI\Responses\Responses\Output\ApplyPatchOperation\OutputApplyPatchOperationCreateFile;
 use OpenAI\Responses\Responses\Output\OutputApplyPatchToolCall;
 use OpenAI\Responses\Responses\Output\OutputClockCallOutput;
@@ -298,6 +304,28 @@ test('output item done event with clock item', function (array $item, string $cl
     'clock call output' => [fn (): array => outputClockCallOutput(), OutputClockCallOutput::class],
     'reasoning deadline' => [fn (): array => outputReasoningDeadline(), OutputReasoningDeadline::class],
     'current time reminder' => [fn (): array => outputCurrentTimeReminder(), OutputCurrentTimeReminder::class],
+]);
+
+test('output item done event with a tool call output or approval response', function (array $item, string $class) {
+    $response = CreateStreamedResponse::from([
+        'type' => 'response.output_item.done',
+        'output_index' => 0,
+        'sequence_number' => 1,
+        'item' => $item,
+        '__meta' => meta(),
+    ]);
+
+    expect($response)
+        ->event->toBe('response.output_item.done')
+        ->response->toBeInstanceOf(OutputItem::class)
+        ->response->item->toBeInstanceOf($class);
+})->with([
+    'function call output' => [fn (): array => functionToolCallOutputItem(), FunctionToolCallOutput::class],
+    'custom tool call output' => [fn (): array => customToolCallOutputItem(), CustomToolCallOutput::class],
+    'computer call output' => [fn (): array => computerToolCallOutputItem(), ComputerToolCallOutput::class],
+    'local shell call output' => [fn (): array => localShellCallOutputItem(), LocalShellCallOutput::class],
+    'apply patch call output' => [fn (): array => applyPatchToolCallOutputItem(), ApplyPatchToolCallOutput::class],
+    'mcp approval response' => [fn (): array => mcpApprovalResponseItem(), McpApprovalResponse::class],
 ]);
 
 test('output item done event with local shell call item', function () {

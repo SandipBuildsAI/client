@@ -12,7 +12,7 @@ use OpenAI\Testing\Responses\Concerns\Fakeable;
 /**
  * @phpstan-import-type OutputFunctionToolCallCallerType from OutputFunctionToolCallCaller
  *
- * @phpstan-type CustomToolCallOutputType array{call_id: string, output: string, type: 'custom_tool_call_output', id: string, caller?: OutputFunctionToolCallCallerType|null}
+ * @phpstan-type CustomToolCallOutputType array{call_id: string, output: string, type: 'custom_tool_call_output', id: string, status?: 'in_progress'|'completed'|'incomplete'|null, caller?: OutputFunctionToolCallCallerType|null}
  *
  * @implements ResponseContract<CustomToolCallOutputType>
  */
@@ -27,12 +27,14 @@ final class CustomToolCallOutput implements ResponseContract
 
     /**
      * @param  'custom_tool_call_output'  $type
+     * @param  'in_progress'|'completed'|'incomplete'|null  $status
      */
     private function __construct(
         public readonly string $callId,
         public readonly string $output,
         public readonly string $type,
         public readonly string $id,
+        public readonly ?string $status,
         public readonly ?OutputFunctionToolCallCaller $caller,
     ) {}
 
@@ -46,6 +48,7 @@ final class CustomToolCallOutput implements ResponseContract
             output: $attributes['output'],
             type: $attributes['type'],
             id: $attributes['id'],
+            status: $attributes['status'] ?? null,
             caller: isset($attributes['caller'])
                 ? OutputFunctionToolCallCaller::from($attributes['caller'])
                 : null,
@@ -62,6 +65,7 @@ final class CustomToolCallOutput implements ResponseContract
             'call_id' => $this->callId,
             'id' => $this->id,
             'output' => $this->output,
+            'status' => $this->status,
             'caller' => $this->caller?->toArray(),
         ], fn (mixed $value): bool => $value !== null);
     }
