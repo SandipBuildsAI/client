@@ -57,32 +57,6 @@ test('from with all settings', function () {
     expect($response->toArray())->toBe($payload);
 });
 
-test('from without optional settings', function () {
-    $response = ImageGenerationTool::from(['type' => 'image_generation']);
-
-    expect($response)
-        ->type->toBe('image_generation')
-        ->background->toBeNull()
-        ->moderation->toBeNull()
-        ->outputCompression->toBeNull()
-        ->outputFormat->toBeNull()
-        ->quality->toBeNull()
-        ->size->toBeNull();
-
-    expect($response->toArray())->toBe([
-        'type' => 'image_generation',
-        'background' => null,
-        'input_image_mask' => null,
-        'model' => null,
-        'moderation' => null,
-        'output_compression' => null,
-        'output_format' => null,
-        'partial_images' => 0,
-        'quality' => null,
-        'size' => null,
-    ]);
-});
-
 test('from results', function () {
     $response = ImageGenerationTool::from(toolImageGeneration());
 

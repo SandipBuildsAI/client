@@ -12,7 +12,7 @@ use OpenAI\Testing\Responses\Concerns\Fakeable;
  * @phpstan-import-type InputImageMaskType from ImageGenerationInputImageMask
  *
  * @phpstan-type SvgSettingsType array{model?: string|null, reasoning?: array{effort?: string|null}|null}
- * @phpstan-type ImageGenerationToolType array{type: 'image_generation', background?: 'transparent'|'opaque'|'auto'|null, input_image_mask?: InputImageMaskType|null, model?: ?string, moderation?: string|null, output_compression?: int|null, output_format?: 'png'|'webp'|'jpeg'|'gif'|'svg'|null, partial_images?: ?int, quality?: 'low'|'medium'|'high'|'xhigh'|'max'|'auto'|null, size?: string|null, action?: 'generate'|'edit'|'auto'|null, input_fidelity?: 'high'|'low'|null, complexity?: 'low'|'medium'|'high'|null, frame_count?: int|null, frame_duration_ms?: int|null, svg?: SvgSettingsType|null}
+ * @phpstan-type ImageGenerationToolType array{type: 'image_generation', background: 'transparent'|'opaque'|'auto', input_image_mask: InputImageMaskType|null, model?: ?string, moderation: string, output_compression: int, output_format: 'png'|'webp'|'jpeg'|'gif'|'svg', partial_images: ?int, quality: 'low'|'medium'|'high'|'xhigh'|'max'|'auto', size: string, action?: 'generate'|'edit'|'auto'|null, input_fidelity?: 'high'|'low'|null, complexity?: 'low'|'medium'|'high'|null, frame_count?: int|null, frame_duration_ms?: int|null, svg?: SvgSettingsType|null}
  *
  * @implements ResponseContract<ImageGenerationToolType>
  */
@@ -27,9 +27,9 @@ final class ImageGenerationTool implements ResponseContract
 
     /**
      * @param  'image_generation'  $type
-     * @param  'transparent'|'opaque'|'auto'|null  $background
-     * @param  'png'|'webp'|'jpeg'|'gif'|'svg'|null  $outputFormat
-     * @param  'low'|'medium'|'high'|'xhigh'|'max'|'auto'|null  $quality
+     * @param  'transparent'|'opaque'|'auto'  $background
+     * @param  'png'|'webp'|'jpeg'|'gif'|'svg'  $outputFormat
+     * @param  'low'|'medium'|'high'|'xhigh'|'max'|'auto'  $quality
      * @param  'generate'|'edit'|'auto'|null  $action
      * @param  'high'|'low'|null  $inputFidelity
      * @param  'low'|'medium'|'high'|null  $complexity
@@ -37,15 +37,15 @@ final class ImageGenerationTool implements ResponseContract
      */
     private function __construct(
         public readonly string $type,
-        public readonly ?string $background,
+        public readonly string $background,
         public readonly ?ImageGenerationInputImageMask $inputImageMask,
         public readonly ?string $model,
-        public readonly ?string $moderation,
-        public readonly ?int $outputCompression,
-        public readonly ?string $outputFormat,
+        public readonly string $moderation,
+        public readonly int $outputCompression,
+        public readonly string $outputFormat,
         public readonly int $partialImages,
-        public readonly ?string $quality,
-        public readonly ?string $size,
+        public readonly string $quality,
+        public readonly string $size,
         public readonly ?string $action,
         public readonly ?string $inputFidelity,
         public readonly ?string $complexity,
@@ -61,17 +61,17 @@ final class ImageGenerationTool implements ResponseContract
     {
         return new self(
             type: $attributes['type'],
-            background: $attributes['background'] ?? null,
+            background: $attributes['background'],
             inputImageMask: isset($attributes['input_image_mask'])
                 ? ImageGenerationInputImageMask::from($attributes['input_image_mask'])
                 : null,
             model: $attributes['model'] ?? null,
-            moderation: $attributes['moderation'] ?? null,
-            outputCompression: $attributes['output_compression'] ?? null,
-            outputFormat: $attributes['output_format'] ?? null,
+            moderation: $attributes['moderation'],
+            outputCompression: $attributes['output_compression'],
+            outputFormat: $attributes['output_format'],
             partialImages: $attributes['partial_images'] ?? 0,
-            quality: $attributes['quality'] ?? null,
-            size: $attributes['size'] ?? null,
+            quality: $attributes['quality'],
+            size: $attributes['size'],
             action: $attributes['action'] ?? null,
             inputFidelity: $attributes['input_fidelity'] ?? null,
             complexity: $attributes['complexity'] ?? null,
