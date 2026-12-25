@@ -34,6 +34,61 @@ test('from without image search settings', function () {
         ->not->toHaveKeys(['search_content_types', 'image_settings']);
 });
 
+test('from with filters and external web access', function () {
+    $payload = [
+        'type' => 'web_search',
+        'search_context_size' => 'medium',
+        'user_location' => null,
+        'filters' => ['allowed_domains' => ['pubmed.ncbi.nlm.nih.gov']],
+        'external_web_access' => false,
+    ];
+
+    $response = WebSearchTool::from($payload);
+
+    expect($response)
+        ->filters->allowedDomains->toBe(['pubmed.ncbi.nlm.nih.gov'])
+        ->externalWebAccess->toBeFalse();
+
+    expect($response->toArray())->toBe($payload);
+});
+
+test('from with blocked domains and return token budget', function () {
+    $payload = [
+        'type' => 'web_search',
+        'search_context_size' => 'medium',
+        'user_location' => null,
+        'search_content_types' => ['text'],
+        'filters' => ['blocked_domains' => ['ai.pydantic.dev']],
+        'return_token_budget' => 'default',
+    ];
+
+    $response = WebSearchTool::from($payload);
+
+    expect($response)
+        ->filters->blockedDomains->toBe(['ai.pydantic.dev'])
+        ->returnTokenBudget->toBe('default');
+
+    expect($response->toArray())->toBe($payload);
+});
+
+test('from without optional keys', function () {
+    $response = WebSearchTool::from(['type' => 'web_search', 'filters' => null]);
+
+    expect($response)
+        ->type->toBe('web_search')
+        ->searchContextSize->toBeNull()
+        ->userLocation->toBeNull()
+        ->filters->toBeNull()
+        ->externalWebAccess->toBeNull()
+        ->returnTokenBudget->toBeNull();
+
+    expect($response->toArray())->toBe([
+        'type' => 'web_search',
+        'search_context_size' => null,
+        'user_location' => null,
+    ]);
+});
+
 test('to array', function () {
     $response = WebSearchTool::from(toolWebSearchPreview());
 
