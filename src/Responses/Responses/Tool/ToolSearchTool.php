@@ -42,7 +42,7 @@ final class ToolSearchTool implements ResponseContract
             type: $attributes['type'],
             description: $attributes['description'] ?? null,
             execution: $attributes['execution'] ?? null,
-            parameters: $attributes['parameters'],
+            parameters: $attributes['parameters'] ?? null,
         );
     }
 

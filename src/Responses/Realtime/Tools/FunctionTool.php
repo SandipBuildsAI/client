@@ -9,7 +9,7 @@ use OpenAI\Responses\Concerns\ArrayAccessible;
 use OpenAI\Testing\Responses\Concerns\Fakeable;
 
 /**
- * @phpstan-type FunctionToolType array{description: string, name: string, parameters: array<string, mixed>, type: 'function'}
+ * @phpstan-type FunctionToolType array{description: string|null, name: string, parameters: array<string, mixed>|null, type: 'function'}
  *
  * @implements ResponseContract<FunctionToolType>
  */
@@ -23,13 +23,13 @@ final class FunctionTool implements ResponseContract
     use Fakeable;
 
     /**
-     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>|null  $parameters
      * @param  'function'  $type
      */
     private function __construct(
-        public readonly string $description,
+        public readonly ?string $description,
         public readonly string $name,
-        public readonly array $parameters,
+        public readonly ?array $parameters,
         public readonly string $type,
     ) {}
 
@@ -39,9 +39,9 @@ final class FunctionTool implements ResponseContract
     public static function from(array $attributes): self
     {
         return new self(
-            description: $attributes['description'],
+            description: $attributes['description'] ?? null,
             name: $attributes['name'],
-            parameters: $attributes['parameters'],
+            parameters: $attributes['parameters'] ?? null,
             type: $attributes['type'],
         );
     }

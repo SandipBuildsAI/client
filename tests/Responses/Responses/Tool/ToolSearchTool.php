@@ -13,6 +13,15 @@ test('from', function () {
         ->parameters->toBeArray();
 });
 
+test('from with only a type', function () {
+    $response = ToolSearchTool::from(['type' => 'tool_search']);
+
+    expect($response)
+        ->description->toBeNull()
+        ->execution->toBeNull()
+        ->parameters->toBeNull();
+});
+
 test('as array accessible', function () {
     $response = ToolSearchTool::from(toolToolSearch());
 
