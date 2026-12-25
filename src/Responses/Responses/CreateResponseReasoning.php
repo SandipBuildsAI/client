@@ -9,7 +9,7 @@ use OpenAI\Responses\Concerns\ArrayAccessible;
 use OpenAI\Testing\Responses\Concerns\Fakeable;
 
 /**
- * @phpstan-type ReasoningType array{effort: ?string, generate_summary: ?string, summary: ?string, context?: string|null, mode?: string|null, experimental?: array{persistent: array{deadline: string}}|null}
+ * @phpstan-type ReasoningType array{effort: ?string, generate_summary: ?string, summary: ?string, context?: string|null, mode?: string|null, experimental?: array{persistent?: array{deadline: string}|null}|null}
  *
  * @implements ResponseContract<ReasoningType>
  */
@@ -23,7 +23,7 @@ final class CreateResponseReasoning implements ResponseContract
     use Fakeable;
 
     /**
-     * @param  array{persistent: array{deadline: string}}|null  $experimental
+     * @param  array{persistent?: array{deadline: string}|null}|null  $experimental
      */
     private function __construct(
         public readonly ?string $effort,
