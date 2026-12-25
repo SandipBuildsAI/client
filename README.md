@@ -2226,6 +2226,8 @@ $response->usage->totalTokens; // 8
 $response->toArray(); // ['data' => [...], ...]
 ```
 
+With `'encoding_format' => 'base64'` the API response is smaller. The client decodes it, so `embedding` is an array of floats in both formats.
+
 ### `Files` Resource
 
 #### `list`
