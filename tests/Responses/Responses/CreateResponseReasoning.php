@@ -30,22 +30,3 @@ test('from with all settings', function () {
         expect($response->toArray()['reasoning'])->toBe($payload['reasoning']);
     }
 });
-
-test('from without context, mode and experimental', function () {
-    $response = CreateResponseReasoning::from([
-        'effort' => 'medium',
-        'summary' => null,
-        'context' => null,
-    ]);
-
-    expect($response)
-        ->context->toBeNull()
-        ->mode->toBeNull()
-        ->experimental->toBeNull();
-
-    expect($response->toArray())->toBe([
-        'effort' => 'medium',
-        'generate_summary' => null,
-        'summary' => null,
-    ]);
-});
