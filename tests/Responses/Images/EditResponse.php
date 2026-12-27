@@ -4,6 +4,7 @@ use OpenAI\Responses\Images\EditResponse;
 use OpenAI\Responses\Images\EditResponseData;
 use OpenAI\Responses\Images\ImageResponseUsage;
 use OpenAI\Responses\Images\ImageResponseUsageInputTokensDetails;
+use OpenAI\Responses\Images\ImageResponseUsageOutputTokensDetails;
 use OpenAI\Responses\Meta\MetaInformation;
 
 test('from with url', function () {
@@ -97,6 +98,27 @@ test('to array with usage', function () {
     expect($response->toArray())
         ->toBeArray()
         ->toBe(imageEditWithUsage());
+});
+
+test('from with settings and output token details', function () {
+    $response = EditResponse::from(imageEditWithSettings(), meta());
+
+    expect($response->toArray())
+        ->toBe(imageEditWithSettings())
+        ->and($response)
+        ->model->toBe('gpt-image-1.5')
+        ->background->toBe('opaque')
+        ->outputFormat->toBe('png')
+        ->quality->toBe('medium')
+        ->size->toBe('1024x1024')
+        ->safetyIdentifier->toBe('user-1234')
+        ->usage->outputTokensDetails->toBeInstanceOf(ImageResponseUsageOutputTokensDetails::class)
+        ->usage->outputTokensDetails->textTokens->toBe(448)
+        ->usage->outputTokensDetails->imageTokens->toBe(1056);
+
+    expect($response->data[0])
+        ->encryptedEditState->toBe('gAAAAABrK8dn...')
+        ->generationId->toBe('7ea34689-6d8c-41cc-a00d-698bfd5c9d55');
 });
 
 test('fake', function () {
