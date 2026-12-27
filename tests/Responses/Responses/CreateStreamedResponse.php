@@ -27,6 +27,7 @@ use OpenAI\Responses\Responses\Streaming\CompactionCompacting;
 use OpenAI\Responses\Responses\Streaming\ContentPart;
 use OpenAI\Responses\Responses\Streaming\CustomToolCallInputDelta;
 use OpenAI\Responses\Responses\Streaming\CustomToolCallInputDone;
+use OpenAI\Responses\Responses\Streaming\ImageGenerationPartialImage;
 use OpenAI\Responses\Responses\Streaming\OutputItem;
 use OpenAI\Responses\Responses\Streaming\OutputTextDelta;
 use OpenAI\Responses\Responses\Streaming\OutputTextDone;
@@ -512,6 +513,53 @@ test('content part events keep reasoning text', function (string $type) {
         ->response->part->text->toBe('Let me think.')
         ->and($response->toArray())->toBe(['event' => $type, 'data' => $attributes]);
 })->with(['response.content_part.added', 'response.content_part.done']);
+
+test('mcp events keep the item id and the output index', function (string $type) {
+    $attributes = [
+        'type' => $type,
+        'sequence_number' => 12,
+        'output_index' => 2,
+        'item_id' => 'mcp_00b9cc7a23d047270068faa0e67fb0819fa9e21302c398e9ac',
+    ];
+
+    $response = CreateStreamedResponse::from($attributes + ['__meta' => meta()]);
+
+    expect($response)
+        ->response->outputIndex->toBe(2)
+        ->response->itemId->toBe('mcp_00b9cc7a23d047270068faa0e67fb0819fa9e21302c398e9ac')
+        ->and($response->toArray())->toBe(['event' => $type, 'data' => $attributes]);
+})->with([
+    'response.mcp_list_tools.completed',
+    'response.mcp_list_tools.failed',
+    'response.mcp_call.in_progress',
+    'response.mcp_call.completed',
+    'response.mcp_call.failed',
+]);
+
+test('mcp events without an item id and an output index still parse', function (string $type) {
+    $attributes = ['type' => $type, 'sequence_number' => 12];
+
+    $response = CreateStreamedResponse::from($attributes + ['__meta' => meta()]);
+
+    expect($response->toArray())->toBe(['event' => $type, 'data' => $attributes]);
+})->with(['response.mcp_list_tools.completed', 'response.mcp_call.completed']);
+
+test('partial image event keeps the image settings', function () {
+    $stream = CreateStreamedResponse::fake(responseImageGenerationStream());
+    $events = array_column(iterator_to_array($stream->getIterator()), 'response', 'event');
+
+    $partialImage = $events['response.image_generation_call.partial_image'];
+
+    expect($partialImage)
+        ->toBeInstanceOf(ImageGenerationPartialImage::class)
+        ->background->toBe('opaque')
+        ->outputFormat->toBe('png')
+        ->quality->toBe('high')
+        ->size->toBe('1536x1024');
+
+    expect($partialImage->toArray())
+        ->toMatchArray(['background' => 'opaque', 'output_format' => 'png', 'quality' => 'high', 'size' => '1536x1024']);
+});
 
 dataset('events with an optional sequence number', [
     'response.function_call_arguments.delta' => [['type' => 'response.function_call_arguments.delta', 'delta' => '{"city":', 'item_id' => 'fc_1', 'output_index' => 1]],
